@@ -1,8 +1,7 @@
 import React, { useState } from "react";
-import { ArrowRight, Camera, CheckCircle2, Eye, EyeOff, Globe, LogIn, Mic, Phone, ScanFace, ShieldCheck, Store, UserPlus, Users, X } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Globe, LogIn, UserPlus, X } from "lucide-react";
 import { validateLoginForm, validateSignUpForm } from "../utils/authHelpers";
 import { SUPPORTED_LANGUAGES } from "../utils/i18n";
-import { FaceScannerModal } from "./FaceScannerModal";
 
 function PasswordInput({ id, label, value, onChange, placeholder, autoComplete }) {
   const [visible, setVisible] = useState(false);
@@ -35,35 +34,23 @@ function PasswordInput({ id, label, value, onChange, placeholder, autoComplete }
 
 /**
  * Login page rendered before entering the SmartKhata workspace.
- * Face ID verification is strictly mandatory to sign in.
  */
 export function LoginPage({
   onSubmit,
-  onFaceLogin,
   onSwitchToSignUp,
   loading = false,
   error = "",
 }) {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [verifiedFace, setVerifiedFace] = useState(null);
   const [localError, setLocalError] = useState("");
-  const [faceModalOpen, setFaceModalOpen] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     const loginId = identifier.trim();
-    if (!loginId) {
-      setLocalError("Please enter your mobile number or email.");
-      return;
-    }
-    if (!password) {
-      setLocalError("Please enter your password.");
-      return;
-    }
-    if (!verifiedFace) {
-      setLocalError("Face ID verification is mandatory to sign in. Please look into the camera.");
-      setFaceModalOpen(true);
+    const validationErr = validateLoginForm({ identifier: loginId, password });
+    if (validationErr) {
+      setLocalError(validationErr);
       return;
     }
     setLocalError("");
@@ -72,127 +59,63 @@ export function LoginPage({
       phone: loginId,
       email: loginId,
       password,
-      face_data: typeof verifiedFace === "string" ? verifiedFace : JSON.stringify(verifiedFace),
     });
   }
 
   const displayError = localError || error;
 
   return (
-    <>
-      <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        <div className="auth-card-head">
-          <h2>Welcome back</h2>
-          <p>Sign in to open your SmartKhata dashboard and customer ledgers.</p>
+    <form className="auth-form" onSubmit={handleSubmit} noValidate>
+      <div className="auth-card-head">
+        <h2>Welcome back</h2>
+        <p>Sign in to open your SmartKhata dashboard and customer ledgers.</p>
+      </div>
+
+      {displayError && (
+        <div className="auth-error-banner" role="alert">
+          {displayError}
         </div>
-
-        {displayError && (
-          <div className="auth-error-banner" role="alert">
-            {displayError}
-          </div>
-        )}
-
-        <label className="auth-field">
-          <span>Mobile Number (or Email) *</span>
-          <input
-            id="login-identifier"
-            className="text-input"
-            type="text"
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            placeholder="Enter 10-digit mobile number or email"
-            autoComplete="username tel"
-            required
-          />
-        </label>
-
-        <PasswordInput
-          id="login-password"
-          label="Password *"
-          value={password}
-          onChange={setPassword}
-          placeholder="Enter your password"
-          autoComplete="current-password"
-        />
-
-        {/* Mandatory Face ID Status Box */}
-        <div className="auth-field">
-          <span>Face ID Verification * (Mandatory)</span>
-          {verifiedFace ? (
-            <div className="face-id-enrolled-row">
-              {verifiedFace.photo && (
-                <img
-                  src={verifiedFace.photo}
-                  alt="Verified face thumbnail"
-                  className="face-id-thumbnail"
-                />
-              )}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="face-id-enrolled-badge">
-                  <CheckCircle2 size={14} /> Face ID Ready for Sign In
-                </div>
-                <small style={{ color: "var(--muted)", fontSize: "0.74rem" }}>
-                  Face biometric captured. Ready to unlock.
-                </small>
-              </div>
-              <button
-                type="button"
-                className="btn btn-outline"
-                style={{ padding: "4px 8px", fontSize: "0.78rem" }}
-                onClick={() => setFaceModalOpen(true)}
-              >
-                Re-scan
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-outline face-enroll-trigger-btn"
-              style={{ width: "100%", justifyContent: "center", padding: "10px 14px" }}
-              onClick={() => setFaceModalOpen(true)}
-              disabled={loading}
-            >
-              <Camera size={16} /> Scan &amp; Verify Face ID (Mandatory)
-            </button>
-          )}
-        </div>
-
-        <button className="btn btn-primary auth-submit-btn" type="submit" disabled={loading}>
-          <ScanFace size={16} /> {loading ? "Signing in..." : "Sign In with Face ID"}
-        </button>
-
-        <div className="auth-switch-row">
-          <span>New to SmartKhata?</span>
-          <button type="button" className="auth-link-btn" onClick={onSwitchToSignUp}>
-            Create an account
-          </button>
-        </div>
-      </form>
-
-      {onFaceLogin && (
-        <FaceScannerModal
-          isOpen={faceModalOpen}
-          mode="verify"
-          defaultIdentifier={identifier}
-          onVerify={async ({ identifier: idVal, faceData }) => {
-            await onFaceLogin({ identifier: idVal, faceData });
-            setFaceModalOpen(false);
-          }}
-          onCapture={(data) => {
-            setVerifiedFace(data);
-          }}
-          onClose={() => setFaceModalOpen(false)}
-          loading={loading}
-          error={error}
-        />
       )}
-    </>
+
+      <label className="auth-field">
+        <span>Mobile Number (or Email) *</span>
+        <input
+          id="login-identifier"
+          className="text-input"
+          type="text"
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          placeholder="Enter 10-digit mobile number or email"
+          autoComplete="username tel"
+          required
+        />
+      </label>
+
+      <PasswordInput
+        id="login-password"
+        label="Password *"
+        value={password}
+        onChange={setPassword}
+        placeholder="Enter your password"
+        autoComplete="current-password"
+      />
+
+      <button className="btn btn-primary auth-submit-btn" type="submit" disabled={loading}>
+        <LogIn size={16} /> {loading ? "Signing in..." : "Sign In"}
+      </button>
+
+      <div className="auth-switch-row">
+        <span>New to SmartKhata?</span>
+        <button type="button" className="auth-link-btn" onClick={onSwitchToSignUp}>
+          Create an account
+        </button>
+      </div>
+    </form>
   );
 }
 
 /**
  * Sign Up page creating a shopkeeper account before entering the dashboard.
- * Face ID registration is strictly mandatory.
  */
 export function SignUpPage({ onSubmit, onSwitchToLogin, loading = false, error = "" }) {
   const [name, setName] = useState("");
@@ -209,19 +132,12 @@ export function SignUpPage({ onSubmit, onSwitchToLogin, loading = false, error =
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [localError, setLocalError] = useState("");
-  const [enrolledFace, setEnrolledFace] = useState(null);
-  const [faceModalOpen, setFaceModalOpen] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     const validationErr = validateSignUpForm({ name, phone, email, password, confirmPassword });
     if (validationErr) {
       setLocalError(validationErr);
-      return;
-    }
-    if (!enrolledFace) {
-      setLocalError("Face ID registration is mandatory. Please click 'Register Face ID with Camera' to register your face.");
-      setFaceModalOpen(true);
       return;
     }
     setLocalError("");
@@ -232,19 +148,13 @@ export function SignUpPage({ onSubmit, onSwitchToLogin, loading = false, error =
       email: email.trim() || null,
       preferred_language: preferredLanguage,
       password,
-      face_data: JSON.stringify({
-        descriptor: enrolledFace.descriptor,
-        photo: enrolledFace.photo,
-        timestamp: enrolledFace.timestamp,
-      }),
     });
   }
 
   const displayError = localError || error;
 
   return (
-    <>
-      <form className="auth-form" onSubmit={handleSubmit} noValidate>
+    <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <div className="auth-card-head">
           <h2>Create your Khata account</h2>
           <p>Sign up to access your kirana voice ledger and per-customer accounts.</p>
@@ -336,59 +246,6 @@ export function SignUpPage({ onSubmit, onSwitchToLogin, loading = false, error =
           </small>
         </label>
 
-        {/* Biometric Face ID Registration Section (Mandatory) */}
-        <div className="face-id-signup-card">
-          <div className="face-id-signup-info">
-            <div className="face-id-signup-title">
-              <ScanFace size={18} style={{ color: "var(--accent)" }} />
-              <strong>Biometric Face ID Registration *</strong>
-              <span className="face-mandatory-badge">* Mandatory</span>
-            </div>
-            <p>
-              Face ID registration is strictly mandatory. You will be required to verify your face every time you sign in.
-            </p>
-          </div>
-
-          {enrolledFace ? (
-            <div className="face-id-enrolled-row">
-              {enrolledFace.photo && (
-                <img
-                  src={enrolledFace.photo}
-                  alt="Enrolled face preview"
-                  className="face-id-thumbnail"
-                />
-              )}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="face-id-enrolled-badge">
-                  <CheckCircle2 size={14} /> Face ID Registered (Verified)
-                </div>
-                <small style={{ color: "var(--muted)", fontSize: "0.74rem" }}>
-                  Face biometric template ready to protect your account.
-                </small>
-              </div>
-              <button
-                type="button"
-                className="btn btn-outline"
-                style={{ padding: "4px 8px", fontSize: "0.78rem" }}
-                onClick={() => setFaceModalOpen(true)}
-              >
-                Re-scan
-              </button>
-            </div>
-          ) : (
-            <div className="face-id-prompt-row">
-              <button
-                type="button"
-                className="btn btn-primary face-enroll-trigger-btn"
-                onClick={() => setFaceModalOpen(true)}
-              >
-                <Camera size={16} /> Register Face ID with Camera (Required)
-              </button>
-              <span className="face-id-required-tag">* Face registration required to sign up</span>
-            </div>
-          )}
-        </div>
-
         <div className="auth-two-col">
           <PasswordInput
             id="signup-password"
@@ -420,18 +277,6 @@ export function SignUpPage({ onSubmit, onSwitchToLogin, loading = false, error =
           </button>
         </div>
       </form>
-
-      <FaceScannerModal
-        isOpen={faceModalOpen}
-        mode="register"
-        onCapture={(data) => {
-          setEnrolledFace(data);
-          setFaceModalOpen(false);
-        }}
-        onClose={() => setFaceModalOpen(false)}
-        loading={loading}
-      />
-    </>
   );
 }
 
@@ -444,7 +289,6 @@ export function AuthGateway({
   mode = "landing",
   onChangeMode,
   onLogin,
-  onFaceLogin,
   onSignUp,
   loading = false,
   error = "",
@@ -558,7 +402,6 @@ export function AuthGateway({
               {mode === "login" ? (
                 <LoginPage
                   onSubmit={onLogin}
-                  onFaceLogin={onFaceLogin}
                   onSwitchToSignUp={() => onChangeMode("signup")}
                   loading={loading}
                   error={error}
