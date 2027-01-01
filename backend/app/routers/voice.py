@@ -399,6 +399,50 @@ def execute_live_tool_endpoint(
     )
 
 
+@router.get("/voqalize/status")
+def get_voqalize_status(container: AppContainer = Depends(get_container)) -> dict:
+    """Report whether Voqalize self-hosted voice is configured (never exposes secret)."""
+    return {
+        "configured": container.settings.has_voqalize,
+        "agent_id": container.settings.voqalize_agent_id.strip() or None,
+    }
+
+
+@router.post("/voqalize/start")
+async def start_voqalize_session(
+    container: AppContainer = Depends(get_scoped_container),
+) -> dict:
+    """Mint a Voqalize self-hosted WebRTC session server-side (keeps sk_ secret private)."""
+    if not container.settings.has_voqalize:
+        raise HTTPException(
+            status_code=503,
+            detail="Voqalize is not configured. Set VOQALIZE_AGENT_SECRET and VOQALIZE_AGENT_ID in .env.",
+        )
+    import httpx
+
+    secret = container.settings.voqalize_agent_secret.strip().strip('"').strip("'")
+    agent_id = container.settings.voqalize_agent_id.strip().strip('"').strip("'")
+    signal_url = container.settings.voqalize_signal_url.strip()
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                signal_url,
+                headers={
+                    "Authorization": f"Bearer {secret}",
+                    "Content-Type": "application/json",
+                },
+                json={"agent_id": agent_id},
+            )
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail=f"Failed to reach Voqalize signal API: {exc}") from exc
+
+    if resp.status_code >= 400:
+        detail = resp.text[:300] if resp.text else f"Voqalize returned HTTP {resp.status_code}"
+        raise HTTPException(status_code=resp.status_code, detail=detail)
+    return resp.json()
+
+
 @router.get("/history")
 def get_voice_history(limit: int = 40, container: AppContainer = Depends(get_scoped_container)) -> list[dict]:
     rows = container.db.list_voice_history(limit=limit)

@@ -135,6 +135,12 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     }),
+  voqalizeStatus: () => request("/api/voice/voqalize/status"),
+  voqalizeStart: () =>
+    request("/api/voice/voqalize/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+    }),
   auditLogs: () => request("/api/audit"),
   updateSettings: (payload) =>
     request("/api/settings", {

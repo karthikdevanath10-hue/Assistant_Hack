@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     gnani_tts_model: str = "timbre-v3.0"
     gnani_tts_voice: str = "Nalini"
 
+    # Voqalize Self-Hosted Voice Agent
+    voqalize_cortex_url: str = "wss://cortex.prod.voqalize.com/agent"
+    voqalize_agent_secret: str = ""
+    voqalize_agent_id: str = ""
+    voqalize_signal_url: str = "https://signal.voqalize.com/api/v1/sessions.connect"
+
     # Optimization & Routing
     speech_provider: Literal["auto", "gemini", "gnani", "browser"] = "auto"
     ai_mode: Literal["cascaded", "flash", "argon", "carbon", "offline"] = "cascaded"
@@ -74,6 +80,12 @@ class Settings(BaseSettings):
     @property
     def has_gnani(self) -> bool:
         return bool(self.gnani_api_key.strip().strip('"').strip("'"))
+
+    @property
+    def has_voqalize(self) -> bool:
+        secret = self.voqalize_agent_secret.strip().strip('"').strip("'")
+        agent_id = self.voqalize_agent_id.strip().strip('"').strip("'")
+        return bool(secret and agent_id)
 
     @property
     def is_serverless(self) -> bool:
