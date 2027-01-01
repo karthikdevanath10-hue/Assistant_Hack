@@ -1,5 +1,24 @@
 import React, { useState } from "react";
-import { ArrowRight, Eye, EyeOff, Globe, LogIn, UserPlus, X } from "lucide-react";
+import {
+  ArrowRight,
+  Bell,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  GitBranch,
+  Globe,
+  Languages,
+  Lock,
+  LogIn,
+  Mic,
+  ShieldCheck,
+  Sparkles,
+  Store,
+  UserPlus,
+  Users,
+  Wallet,
+  X,
+} from "lucide-react";
 import { validateLoginForm, validateSignUpForm } from "../utils/authHelpers";
 import { SUPPORTED_LANGUAGES } from "../utils/i18n";
 
@@ -281,9 +300,9 @@ export function SignUpPage({ onSubmit, onSwitchToLogin, loading = false, error =
 }
 
 /**
- * KAURA Landing Page & Auth Gateway
- * Serves as the futuristic first page with 3D logo, typography, orbital ring emblem,
- * and seamless glassmorphic login/signup modal interactions.
+ * SmartKhata Official Landing Page & Auth Gateway
+ * Obsidian Black & Brushed Gold design with sticky navbar, product showcase,
+ * features, workflow, Voqalize voice architecture callout, and auth modal.
  */
 export function AuthGateway({
   mode = "landing",
@@ -292,77 +311,343 @@ export function AuthGateway({
   onSignUp,
   loading = false,
   error = "",
-  statusInfo = null,
 }) {
-  return (
-    <div className="kaura-landing-shell">
-      {/* Background Aurora Lighting Elements */}
-      <div className="kaura-bg-glow top-left-glow" />
-      <div className="kaura-bg-glow top-right-glow" />
-      <div className="kaura-bg-glow bottom-glow" />
-      <div className="kaura-bg-wave kaura-wave-top" />
-      <div className="kaura-bg-wave kaura-wave-bottom" />
+  const features = [
+    {
+      icon: Mic,
+      title: "Voice-First Udhaar Entries",
+      desc: "Record credits and payments hands-free at the counter. Speak naturally while serving customers—no typing required.",
+    },
+    {
+      icon: Languages,
+      title: "Multilingual & Code-Mixed",
+      desc: "Understands Hindi, Kannada, Tamil, Telugu, and English spoken numbers including 'teen sau chaalis' and 'three-forty'.",
+    },
+    {
+      icon: Users,
+      title: "Duplicate Name Disambiguation",
+      desc: "When two customers share a first name, SmartKhata pauses and asks which ledger to update before saving a rupee.",
+    },
+    {
+      icon: GitBranch,
+      title: "Auditable Instant Corrections",
+      desc: "Say 'Nahi, 430' to correct the previous entry in place. Every edit is tracked in an immutable audit log—zero double counting.",
+    },
+    {
+      icon: Bell,
+      title: "Polite Opt-In Reminders",
+      desc: "Send respectful payment reminders strictly to opted-in customers with automated threat and pressure guardrails.",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Encrypted & DPDP Ready",
+      desc: "AES-256-GCM encryption at rest for phone numbers and voice transcripts, ephemeral mode, and 1-click transcript deletion.",
+    },
+  ];
 
-      {/* Top Navbar */}
-      <header className="kaura-navbar">
-        <div className="kaura-nav-brand" onClick={() => onChangeMode("landing")}>
-          <img src="/kaura-logo.png" alt="SmartKhata" className="kaura-nav-logo" />
-          <span className="kaura-nav-title">SmartKhata</span>
-        </div>
-        <div className="kaura-nav-actions">
+  const steps = [
+    {
+      num: "STEP 01",
+      title: "Speak Naturally at Your Shop",
+      desc: "Tap the gold mic and say 'Suresh ka 340 udhaar, kal 200 diya tha'—even in busy market noise.",
+    },
+    {
+      num: "STEP 02",
+      title: "Deterministic Engine Verifies",
+      desc: "Our Python ledger engine computes exact balances, resolves relative dates, and confirms every rupee without LLM math errors.",
+    },
+    {
+      num: "STEP 03",
+      title: "Track, Export & Remind",
+      desc: "Inspect customer totals, download clean PDF/CSV statements, or share polite receipts in one tap.",
+    },
+  ];
+
+  return (
+    <div className="sk-landing">
+      <div className="sk-landing-grid-bg" />
+
+      {/* Sticky Official Navbar */}
+      <header className="sk-navbar">
+        <button
+          type="button"
+          className="sk-nav-brand"
+          onClick={() => onChangeMode("landing")}
+        >
+          <span className="sk-nav-icon">
+            <Store size={19} />
+          </span>
+          <span className="sk-nav-wordmark">
+            <strong>SmartKhata</strong>
+            <span>AI Voice Ledger</span>
+          </span>
+        </button>
+
+        <nav className="sk-nav-links" aria-label="Primary navigation">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#voice-ai">Voice AI</a>
+          <a href="#security">Security</a>
+        </nav>
+
+        <div className="sk-nav-actions">
           <button
             type="button"
-            className="kaura-btn-signin"
+            className="sk-btn-ghost"
             onClick={() => onChangeMode("login")}
           >
             Sign In
           </button>
           <button
             type="button"
-            className="kaura-btn-signup"
+            className="sk-btn-gold"
             onClick={() => onChangeMode("signup")}
           >
-            Sign Up
+            <span>Get Started</span>
+            <ArrowRight size={15} />
           </button>
         </div>
       </header>
 
-      {/* Main Hero Container */}
-      <main className="kaura-hero-main">
-        <div className="kaura-hero-container">
-          {/* Left Column: Welcome Typography & CTA */}
-          <div className="kaura-hero-left">
-            <h1 className="kaura-hero-heading">
-              <span className="kaura-welcome">Welcome to</span>
-              <span className="kaura-brand-highlight">SmartKhata</span>
+      {/* Main Content */}
+      <main className="sk-container">
+        {/* Hero */}
+        <section className="sk-hero">
+          <div>
+            <div className="sk-eyebrow">
+              <Sparkles size={13} />
+              <span>Powered by Voqalize Self-Hosted Voice AI</span>
+            </div>
+            <h1>
+              Your Kirana Ledger,{" "}
+              <span className="sk-gold-text">Run Entirely by Voice</span>
             </h1>
-            <p className="kaura-hero-tagline">
-              Your voice-first kirana ledger, protected before you open the register.
+            <p className="sk-hero-sub">
+              Replace paper notebooks and manual entry with a fast, multilingual AI
+              accountant built for Indian retail counters. Exact math, encrypted
+              records, and real-time voice confirmations in under a second.
             </p>
-            <button
-              type="button"
-              className="kaura-hero-cta"
-              onClick={() => onChangeMode("signup")}
-            >
-              <span>Get Started</span>
-              <ArrowRight size={20} className="kaura-cta-arrow" />
-            </button>
-          </div>
-
-          {/* Right Column: Floating Frosted Glass Card with 3D Emblem & Neon Orbital Ring */}
-          <div className="kaura-hero-right">
-            <div className="kaura-glass-card-wrapper">
-              <img
-                src="/kaura-3d-symbol.png"
-                alt="SmartKhata 3D Emblem"
-                className="kaura-3d-card-img"
-              />
+            <div className="sk-hero-ctas">
+              <button
+                type="button"
+                className="sk-btn-gold sk-btn-lg"
+                onClick={() => onChangeMode("signup")}
+              >
+                <span>Open Your Khata</span>
+                <ArrowRight size={18} />
+              </button>
+              <button
+                type="button"
+                className="sk-btn-ghost sk-btn-lg"
+                onClick={() => onChangeMode("login")}
+              >
+                Sign In to Store
+              </button>
+            </div>
+            <div className="sk-hero-checks">
+              <span><CheckCircle2 size={15} /> Sub-20ms fast-path</span>
+              <span><CheckCircle2 size={15} /> 5 Indian languages</span>
+              <span><CheckCircle2 size={15} /> Zero LLM math</span>
             </div>
           </div>
-        </div>
+
+          {/* Live Ledger Preview Card (matching inside-app Obsidian & Gold UI) */}
+          <div className="sk-preview-shell" aria-label="SmartKhata interface preview">
+            <div className="sk-preview-top">
+              <div className="sk-preview-store">
+                <span className="sk-preview-badge">
+                  <Store size={17} />
+                </span>
+                <div>
+                  <strong>Kirana Digital Ledger</strong>
+                  <small>SmartKhata · Voice Accountant</small>
+                </div>
+              </div>
+              <span className="sk-live-pill">
+                <span className="sk-live-dot" />
+                Voice Live
+              </span>
+            </div>
+
+            <div className="sk-preview-kpis">
+              <div className="sk-kpi-mini">
+                <span>All-Time Credit</span>
+                <strong>₹6,830</strong>
+              </div>
+              <div className="sk-kpi-mini paid">
+                <span>All-Time Paid</span>
+                <strong>₹6,580</strong>
+              </div>
+              <div className="sk-kpi-mini due">
+                <span>Net Due</span>
+                <strong>₹250</strong>
+              </div>
+            </div>
+
+            <div className="sk-preview-rows">
+              <div className="sk-preview-row">
+                <div className="sk-preview-user">
+                  <span className="sk-preview-avatar">S</span>
+                  <div>
+                    <strong>Suresh Patel</strong>
+                    <small>Credit ₹340 · Today</small>
+                  </div>
+                </div>
+                <strong style={{ color: "#f87171" }}>₹340 due</strong>
+              </div>
+              <div className="sk-preview-row">
+                <div className="sk-preview-user">
+                  <span className="sk-preview-avatar">L</span>
+                  <div>
+                    <strong>Lakshmi Devi</strong>
+                    <small>Settled · Verified</small>
+                  </div>
+                </div>
+                <strong style={{ color: "#34d399" }}>₹0</strong>
+              </div>
+              <div className="sk-preview-row">
+                <div className="sk-preview-user">
+                  <span className="sk-preview-avatar">R</span>
+                  <div>
+                    <strong>Ramesh Gowda</strong>
+                    <small>Disambiguated · Audited</small>
+                  </div>
+                </div>
+                <strong style={{ color: "#eccb71" }}>₹430</strong>
+              </div>
+            </div>
+
+            <div className="sk-voice-strip">
+              <span className="sk-orb-mini">
+                <Mic size={19} />
+              </span>
+              <div>
+                <small>Voqalize Brain · Replied in 0.2s</small>
+                <p>&ldquo;Suresh Patel ke khate mein ₹340 udhaar jod diya.&rdquo;</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Metrics Bar */}
+        <section className="sk-metrics" aria-label="Key capabilities">
+          <div className="sk-metric-card">
+            <strong>&lt; 20 ms</strong>
+            <span>Deterministic fast-path parsing</span>
+          </div>
+          <div className="sk-metric-card">
+            <strong>5+</strong>
+            <span>Indian languages &amp; code-mix</span>
+          </div>
+          <div className="sk-metric-card">
+            <strong>AES-256</strong>
+            <span>Field-level encryption at rest</span>
+          </div>
+          <div className="sk-metric-card">
+            <strong>100%</strong>
+            <span>Audited ledger math accuracy</span>
+          </div>
+        </section>
+
+        {/* Features */}
+        <section className="sk-section" id="features">
+          <div className="sk-section-head">
+            <h2>Built for Real Countertop Chaos</h2>
+            <p>
+              Every interaction is engineered for speed, clarity, and trust—from
+              code-mixed spoken amounts to strict opt-in customer privacy.
+            </p>
+          </div>
+          <div className="sk-features-grid">
+            {features.map((f) => {
+              const Icon = f.icon;
+              return (
+                <article className="sk-feature-card" key={f.title}>
+                  <span className="sk-feature-icon">
+                    <Icon size={20} />
+                  </span>
+                  <h3>{f.title}</h3>
+                  <p>{f.desc}</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section className="sk-section" id="how-it-works">
+          <div className="sk-section-head">
+            <h2>Three Steps from Voice to Verified Ledger</h2>
+            <p>
+              SmartKhata separates speech transport from accounting math so your
+              books stay accurate on every turn.
+            </p>
+          </div>
+          <div className="sk-steps-grid">
+            {steps.map((s) => (
+              <article className="sk-step-card" key={s.num}>
+                <span className="sk-step-num">{s.num}</span>
+                <h3>{s.title}</h3>
+                <p>{s.desc}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Voqalize Voice AI Callout */}
+        <section className="sk-section" id="voice-ai">
+          <div className="sk-voice-banner">
+            <div>
+              <div className="sk-eyebrow" style={{ marginBottom: 12 }}>
+                <Wallet size={13} />
+                <span>Self-Hosted Voice Architecture</span>
+              </div>
+              <h3>Powered by Voqalize Cortex &amp; SmartKhata&rsquo;s Deterministic Brain</h3>
+              <p>
+                Voqalize handles real-time audio, turn-taking, and low-latency
+                conversations while every balance calculation, correction, and
+                customer lookup executes strictly inside your encrypted Python
+                ledger—never guessed by a language model.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="sk-btn-gold sk-btn-lg"
+              onClick={() => onChangeMode("signup")}
+            >
+              <span>Try SmartKhata</span>
+              <ArrowRight size={17} />
+            </button>
+          </div>
+        </section>
+
+        {/* Security Strip */}
+        <section className="sk-section" id="security">
+          <div className="sk-section-head" style={{ marginBottom: 22 }}>
+            <h2>Privacy-First &amp; DPDP Act Aligned</h2>
+            <p>
+              Synthetic demo data only, encrypted phone numbers and transcripts,
+              AI identity disclosure on the first turn, and one-click transcript
+              wipe directly from your dashboard.
+            </p>
+          </div>
+        </section>
       </main>
 
-      {/* Glassmorphic Auth Modal overlay when in login or signup mode */}
+      {/* Footer */}
+      <footer className="sk-footer">
+        <div className="sk-container sk-footer-inner">
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <Lock size={14} style={{ color: "var(--accent)" }} />
+            <span>SmartKhata · Secure · Private · Encrypted</span>
+          </div>
+          <div className="sk-footer-badges">
+            <span>Voqalize × Developers Assemble</span>
+          </div>
+        </div>
+      </footer>
+
+      {/* Glassmorphic Obsidian-Gold Auth Modal */}
       {(mode === "login" || mode === "signup") && (
         <div
           className="kaura-auth-modal-backdrop"
@@ -376,7 +661,7 @@ export function AuthGateway({
               className="kaura-modal-close-btn"
               onClick={() => onChangeMode("landing")}
               aria-label="Close"
-              title="Return to welcome page"
+              title="Return to home page"
             >
               <X size={20} />
             </button>
