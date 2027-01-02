@@ -217,6 +217,8 @@ def test_build_container_selects_mongo_when_configured(monkeypatch):
         ledger_encryption_key="mongo-test-secret-key",
         mongodb_url="mongodb+srv://demo:secret@cluster0.mongodb.net/kirana_prod?retryWrites=true",
         mongodb_db_name="voice_khata",
+        supabase_url="",
+        supabase_secret_key="",
     )
     container = build_container(settings=settings)
     assert isinstance(container.db, MongoKhataStore)
@@ -439,6 +441,8 @@ def test_build_container_falls_back_to_sqlite_when_mongo_fails(tmp_path, monkeyp
         database_path=str(tmp_path / "fallback.db"),
         mongodb_url="mongodb+srv://dbuser:supersecretpass@cluster0.mongodb.net/kirana_prod",
         mongodb_db_name="voice_khata",
+        supabase_url="",
+        supabase_secret_key="",
     )
     container = build_container(settings=settings)
     try:

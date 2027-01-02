@@ -67,8 +67,26 @@ def build_container(settings: Settings | None = None, db_path: str | None = None
     storage_fallback_reason: str | None = None
     mongo_url = cfg.mongodb_url.strip().strip('"').strip("'")
 
-    if db_path is not None or not mongo_url:
-        db: KhataStore = SqliteKhataStore(db_path=db_path or cfg.resolved_database_path)
+    if db_path is not None:
+        db: KhataStore = SqliteKhataStore(db_path=db_path)
+        seed_synthetic_data(db, cipher)
+    elif cfg.has_supabase:
+        try:
+            from app.db.supabase_store import SupabaseKhataStore
+
+            db = SupabaseKhataStore(
+                supabase_url=cfg.supabase_url,
+                secret_key=cfg.supabase_secret_key,
+            )
+            seed_synthetic_data(db, cipher)
+        except Exception as exc:
+            _mongo_retry_after = time.monotonic() + 15.0
+            storage_fallback_reason = f"Supabase unreachable ({type(exc).__name__}: {str(exc)[:140]}). Running on SQLite fallback."
+            logger.warning("%s", storage_fallback_reason)
+            db = SqliteKhataStore(db_path=cfg.resolved_database_path)
+            seed_synthetic_data(db, cipher)
+    elif not mongo_url:
+        db = SqliteKhataStore(db_path=cfg.resolved_database_path)
         seed_synthetic_data(db, cipher)
     else:
         try:

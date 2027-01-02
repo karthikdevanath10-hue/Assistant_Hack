@@ -317,6 +317,8 @@ def test_gemini_engine_cooldown_and_mongo_fallback_healing(isolated_container, m
         gemini_api_key="",
         gnani_api_key="",
         mongodb_url="mongodb+srv://user:pass@cluster.example.net/voice_khata",
+        supabase_url="",
+        supabase_secret_key="",
         database_path=str(tmp_path / "heal_fallback.db"),
         ledger_encryption_key="test-key-heal",
     )

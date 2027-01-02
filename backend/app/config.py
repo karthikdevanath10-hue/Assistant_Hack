@@ -63,6 +63,14 @@ class Settings(BaseSettings):
     )
     mongodb_db_name: str = "voice_khata"
 
+    # Supabase (Optional Cloud PostgreSQL REST API)
+    supabase_url: str = ""
+    supabase_publishable_key: str = ""
+    supabase_secret_key: str = Field(
+        default="",
+        validation_alias=AliasChoices("supabase_secret_key", "SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"),
+    )
+
     # Server
     backend_host: str = "0.0.0.0"
     backend_port: int = 8000
@@ -71,6 +79,12 @@ class Settings(BaseSettings):
     @property
     def has_mongo(self) -> bool:
         return bool(self.mongodb_url.strip().strip('"').strip("'"))
+
+    @property
+    def has_supabase(self) -> bool:
+        url = self.supabase_url.strip().strip('"').strip("'")
+        key = self.supabase_secret_key.strip().strip('"').strip("'")
+        return bool(url and key)
 
     @property
     def has_gemini(self) -> bool:
