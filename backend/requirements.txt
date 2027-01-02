@@ -8,8 +8,6 @@ cryptography>=44.0.0
 python-dotenv>=1.0.1
 httpx>=0.28.0
 pytest>=8.3.0
-pymongo>=4.10.0
-dnspython>=2.7.0
 certifi>=2024.8.30
 reportlab>=4.0.0
 # Optional Gnani official SDK for Prisma STT & Timbre TTS:

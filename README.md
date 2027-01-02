@@ -40,7 +40,7 @@ flowchart TD
     GEM --> LED
     LIVE -->|"Function Declarations + Tool Responses"| LED
 
-    LED --> DB["Encrypted Store (MongoDB via MONGODB_URL or Local SQLite WAL)<br/>AES-256-GCM · customers · transactions · voice_sessions · voice_logs · audit_logs"]
+    LED --> DB["Encrypted Store (Supabase PostgreSQL via PostgREST, or Local SQLite WAL for offline/tests)<br/>AES-256-GCM · customers · transactions · voice_sessions · voice_logs · audit_logs"]
 ```
 
 ---
@@ -63,7 +63,8 @@ flowchart TD
 ```bash
 cp .env.example .env
 # Edit .env and add your GEMINI_API_KEY (optional GNANI_API_KEY)
-# To use MongoDB, set MONGODB_URL=mongodb+srv://... (leave blank for local SQLite)
+# To use Supabase, set SUPABASE_URL and SUPABASE_SECRET_KEY (run backend/supabase_schema.sql first).
+# Leave blank to use local SQLite for offline dev/tests.
 ```
 
 ### 2. Run Backend (Python 3.11+ & FastAPI)

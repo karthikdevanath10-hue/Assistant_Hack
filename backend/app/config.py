@@ -57,13 +57,8 @@ class Settings(BaseSettings):
     ledger_encryption_key: str = ""
     ephemeral_transcripts: bool = False
     database_path: str = str(ROOT_DIR / "backend" / "data" / "voice_khata.db")
-    mongodb_url: str = Field(
-        default="",
-        validation_alias=AliasChoices("mongodb_url", "MONGODB_URL", "MONGODB_URI"),
-    )
-    mongodb_db_name: str = "voice_khata"
 
-    # Supabase (Optional Cloud PostgreSQL REST API)
+    # Supabase (Primary Cloud PostgreSQL Database via PostgREST)
     supabase_url: str = ""
     supabase_publishable_key: str = ""
     supabase_secret_key: str = Field(
@@ -75,10 +70,6 @@ class Settings(BaseSettings):
     backend_host: str = "0.0.0.0"
     backend_port: int = 8000
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
-
-    @property
-    def has_mongo(self) -> bool:
-        return bool(self.mongodb_url.strip().strip('"').strip("'"))
 
     @property
     def has_supabase(self) -> bool:

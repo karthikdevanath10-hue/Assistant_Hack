@@ -44,9 +44,14 @@ def _decode_or_derive_key(raw: str) -> bytes:
 
 def _serverless_fallback_seed(settings: Any) -> str | None:
     """Return stable shared secret material across serverless instances when LEDGER_ENCRYPTION_KEY is unset."""
-    mongo = (settings.mongodb_url or os.environ.get("MONGODB_URL") or os.environ.get("MONGODB_URI") or "").strip().strip('"').strip("'")
-    if mongo:
-        return f"mongo:{mongo}"
+    supa_secret = (
+        getattr(settings, "supabase_secret_key", "")
+        or os.environ.get("SUPABASE_SECRET_KEY")
+        or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+        or ""
+    ).strip().strip('"').strip("'")
+    if supa_secret:
+        return f"supabase:{supa_secret}"
     gemini = (settings.gemini_api_key or os.environ.get("GEMINI_API_KEY") or "").strip().strip('"').strip("'")
     if gemini and gemini != "your_gemini_api_key_here":
         return f"gemini:{gemini}"

@@ -13,6 +13,8 @@ import { EphemeralGeminiLiveClient } from "./audio/ephemeralLiveClient";
 import { GeminiLiveClient } from "./audio/liveClient";
 import { ShopAudioRecorder, playReplyAudio } from "./audio/recorder";
 import { AuthGateway } from "./components/AuthPages";
+import { ThemeToggle, useTheme } from "./components/ThemeToggle";
+import { GoldWaveBackground } from "./components/GoldWaveBackground";
 import { BottomNavBar } from "./components/BottomNavBar";
 import { ChatHistoryModal } from "./components/ChatHistoryModal";
 import { ConsentBanner } from "./components/ConsentBanner";
@@ -40,6 +42,7 @@ function newSessionId() {
 export default function App() {
   const [sessionId, setSessionId] = useState(newSessionId);
   const [currentUser, setCurrentUser] = useState(null);
+  const { theme, toggleTheme } = useTheme();
   const [authMode, setAuthMode] = useState(() =>
     typeof window !== "undefined"
       ? resolveInitialAuthMode(window.location.pathname, window.location.hash)
@@ -298,8 +301,8 @@ export default function App() {
           currentUserRef.current = null;
           setCurrentUser(null);
           setOfflineCount(0);
-          setAuthMode("login");
-          setAuthError("Your session expired. Please sign in again.");
+          setAuthMode("landing");
+          setAuthError("");
         } else {
           setAuthError(err?.message || "Backend service temporarily unavailable. Please try again.");
         }
@@ -934,12 +937,15 @@ export default function App() {
         loading={authSubmitting}
         error={authError}
         statusInfo={statusInfo}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
     );
   }
 
   return (
     <div className="split-shell">
+      <GoldWaveBackground theme={theme} />
       <aside className="ai-pane" aria-label="SmartKhata AI Assistant">
         <JarvisHud
           liveConnected={liveConnected}
@@ -1061,6 +1067,7 @@ export default function App() {
           </div>
 
           <div className="topbar-actions-row">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} compact />
             <LanguageSelector
               currentLanguage={language}
               onChangeLanguage={handleSelectLanguage}

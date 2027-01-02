@@ -67,7 +67,7 @@ def test_vercel_serverless_entrypoint_and_readonly_safety(monkeypatch, tmp_path,
     from app.db import crypto as crypto_mod
 
     monkeypatch.setenv("VERCEL", "1")
-    tmp_db = Settings(ledger_encryption_key="vercel-test-key", mongodb_url="").resolved_database_path
+    tmp_db = Settings(ledger_encryption_key="vercel-test-key").resolved_database_path
     assert Path(tmp_db).parent == Path(tempfile.gettempdir())
 
     # Simulate read-only repo directory where _KEY_FILE cannot be written
@@ -290,17 +290,17 @@ def test_gemini_engine_cooldown_and_mongo_fallback_healing(isolated_container, m
     # Cooled down 3.8 Flash was skipped on turn 2!
     assert calls == [isolated_container.settings.gemini_lite_model]
 
-    # Verify deps.get_container() heals out of SQLite fallback once MongoDB recovers
+    # Verify deps.get_container() heals out of SQLite fallback once Supabase recovers
     attempts = {"n": 0}
 
-    class _MockMongoStore:
-        backend_name = "mongodb"
-        database_label = "voice_khata"
+    class _MockSupabaseStore:
+        backend_name = "supabase"
+        database_label = "supabase:default"
 
-        def __init__(self, mongo_url="", db_name="voice_khata"):
+        def __init__(self, supabase_url="", secret_key=""):
             attempts["n"] += 1
             if attempts["n"] == 1:
-                raise RuntimeError("TLSV1_ALERT_INTERNAL_ERROR")
+                raise RuntimeError("Supabase timeout")
 
         def unit_of_work(self):
             from contextlib import nullcontext
@@ -309,26 +309,22 @@ def test_gemini_engine_cooldown_and_mongo_fallback_healing(isolated_container, m
         def count_customers(self):
             return 1
 
-        def close(self):
-            pass
-
-    monkeypatch.setattr(deps_mod, "MongoKhataStore", _MockMongoStore)
+    monkeypatch.setattr(deps_mod, "SupabaseKhataStore", _MockSupabaseStore)
     cfg = Settings(
         gemini_api_key="",
         gnani_api_key="",
-        mongodb_url="mongodb+srv://user:pass@cluster.example.net/voice_khata",
-        supabase_url="",
-        supabase_secret_key="",
+        supabase_url="https://example.supabase.co",
+        supabase_secret_key="sb_secret_test",
         database_path=str(tmp_path / "heal_fallback.db"),
         ledger_encryption_key="test-key-heal",
     )
     degraded = deps_mod.build_container(settings=cfg)
     assert degraded.storage_fallback_reason is not None
     deps_mod.set_container(degraded)
-    deps_mod._mongo_retry_after = 0.0
+    deps_mod._supabase_retry_after = 0.0
     healed = deps_mod.get_container()
     assert healed.storage_fallback_reason is None
-    assert healed.db.backend_name == "mongodb"
+    assert healed.db.backend_name == "supabase"
     deps_mod.set_container(None)
 
 
@@ -572,7 +568,8 @@ def test_serverless_cross_container_token_and_fallback_503(monkeypatch, tmp_path
 
     monkeypatch.setenv("VERCEL", "1")
     monkeypatch.setenv("LEDGER_ENCRYPTION_KEY", "")
-    monkeypatch.setenv("MONGODB_URL", "mongodb+srv://demo:pass@cluster.example.net/voice_khata")
+    monkeypatch.setenv("SUPABASE_URL", "https://demo.supabase.co")
+    monkeypatch.setenv("SUPABASE_SECRET_KEY", "sb_secret_demo")
     config_mod.get_settings.cache_clear()
 
     try:

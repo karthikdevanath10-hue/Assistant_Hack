@@ -47,7 +47,6 @@ def test_voqalize_status_and_unconfigured_start_guard(tmp_path):
     db_file = str(tmp_path / "voqalize_api.db")
     cfg = Settings(
         gemini_api_key="",
-        mongodb_url="",
         voqalize_agent_secret="",
         voqalize_agent_id="",
         database_path=db_file,

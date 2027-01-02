@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Bell,
@@ -18,9 +18,12 @@ import {
   Users,
   Wallet,
   X,
+  Zap,
 } from "lucide-react";
 import { validateLoginForm, validateSignUpForm } from "../utils/authHelpers";
 import { SUPPORTED_LANGUAGES } from "../utils/i18n";
+import { ThemeToggle } from "./ThemeToggle";
+import { GoldWaveBackground } from "./GoldWaveBackground";
 
 function PasswordInput({ id, label, value, onChange, placeholder, autoComplete }) {
   const [visible, setVisible] = useState(false);
@@ -299,10 +302,43 @@ export function SignUpPage({ onSubmit, onSwitchToLogin, loading = false, error =
   );
 }
 
+const LIVE_DEMO_SAMPLES = [
+  {
+    key: "suresh",
+    initial: "S",
+    name: "Suresh Patel",
+    meta: "Credit ₹340 · Today",
+    badge: "₹340 due",
+    color: "#f87171",
+    quote: "“Suresh Patel ke khate mein ₹340 udhaar jod diya.”",
+    tag: "Voqalize Brain · Replied in 0.2s",
+  },
+  {
+    key: "lakshmi",
+    initial: "L",
+    name: "Lakshmi Devi",
+    meta: "Payment ₹500 · Settled",
+    badge: "₹0",
+    color: "#34d399",
+    quote: "“Lakshmi Devi se ₹500 payment mil gaya. Balance ab zero hai.”",
+    tag: "Fast-Path · 14 ms",
+  },
+  {
+    key: "ramesh",
+    initial: "R",
+    name: "Ramesh Gowda",
+    meta: "Corrected · Audited",
+    badge: "₹430",
+    color: "#eccb71",
+    quote: "“Theek hai, Ramesh Gowda ka amount ₹430 kar diya.”",
+    tag: "Audit Log · Zero double-count",
+  },
+];
+
 /**
  * SmartKhata Official Landing Page & Auth Gateway
- * Obsidian Black & Brushed Gold design with sticky navbar, product showcase,
- * features, workflow, Voqalize voice architecture callout, and auth modal.
+ * Obsidian Black & Brushed Gold with interactive 3D tilt preview, ambient orbs,
+ * soundwave visualizer, scroll-reveal choreography, and glassmorphic auth modal.
  */
 export function AuthGateway({
   mode = "landing",
@@ -311,7 +347,79 @@ export function AuthGateway({
   onSignUp,
   loading = false,
   error = "",
+  theme = "dark",
+  onToggleTheme,
 }) {
+  const [scrollPct, setScrollPct] = useState(0);
+  const [activeSample, setActiveSample] = useState(0);
+  const cardRef = useRef(null);
+  const landingRef = useRef(null);
+
+  // Scroll progress bar
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const total = Math.max(1, doc.scrollHeight - doc.clientHeight);
+      setScrollPct(Math.min(100, Math.max(0, (window.scrollY / total) * 100)));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Cycle live hero demo samples
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveSample((prev) => (prev + 1) % LIVE_DEMO_SAMPLES.length);
+    }, 3400);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // IntersectionObserver scroll-reveal
+  useEffect(() => {
+    const root = landingRef.current;
+    if (!root || typeof IntersectionObserver === "undefined") {
+      root?.querySelectorAll(".sk-reveal").forEach((el) => el.classList.add("is-visible"));
+      return undefined;
+    }
+    const nodes = root.querySelectorAll(".sk-reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+
+  // Smooth 3D perspective tilt + cursor spotlight
+  function handleCardMove(e) {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    const rx = (0.5 - y) * 12;
+    const ry = (x - 0.5) * 14;
+    el.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(8px)`;
+    el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+  }
+
+  function handleCardLeave() {
+    const el = cardRef.current;
+    if (!el) return;
+    el.style.transform = "rotateX(0deg) rotateY(0deg) translateZ(0px)";
+  }
+
+  const currentDemo = LIVE_DEMO_SAMPLES[activeSample];
+
   const features = [
     {
       icon: Mic,
@@ -364,8 +472,15 @@ export function AuthGateway({
   ];
 
   return (
-    <div className="sk-landing">
+    <div className="sk-landing" ref={landingRef}>
+      <GoldWaveBackground theme={theme} />
+      <div className="sk-scroll-progress" style={{ width: `${scrollPct}%` }} />
       <div className="sk-landing-grid-bg" />
+      <div className="sk-ambient-orbs" aria-hidden="true">
+        <span className="sk-ambient-orb orb-a" />
+        <span className="sk-ambient-orb orb-b" />
+        <span className="sk-ambient-orb orb-c" />
+      </div>
 
       {/* Sticky Official Navbar */}
       <header className="sk-navbar">
@@ -391,6 +506,7 @@ export function AuthGateway({
         </nav>
 
         <div className="sk-nav-actions">
+          {onToggleTheme && <ThemeToggle theme={theme} onToggle={onToggleTheme} compact />}
           <button
             type="button"
             className="sk-btn-ghost"
@@ -413,8 +529,9 @@ export function AuthGateway({
       <main className="sk-container">
         {/* Hero */}
         <section className="sk-hero">
-          <div>
+          <div className="sk-hero-enter">
             <div className="sk-eyebrow">
+              <span className="sk-eyebrow-dot" />
               <Sparkles size={13} />
               <span>Powered by Voqalize Self-Hosted Voice AI</span>
             </div>
@@ -451,86 +568,96 @@ export function AuthGateway({
             </div>
           </div>
 
-          {/* Live Ledger Preview Card (matching inside-app Obsidian & Gold UI) */}
-          <div className="sk-preview-shell" aria-label="SmartKhata interface preview">
-            <div className="sk-preview-top">
-              <div className="sk-preview-store">
-                <span className="sk-preview-badge">
-                  <Store size={17} />
+          {/* Interactive 3D Ledger Preview Card */}
+          <div className="sk-3d-stage sk-hero-enter-delay">
+            <div className="sk-3d-ring" aria-hidden="true" />
+            <div className="sk-3d-ring ring-2" aria-hidden="true" />
+
+            <span className="sk-float-chip chip-top-right" aria-hidden="true">
+              <Zap size={13} /> 0.2s Live Reply
+            </span>
+            <span className="sk-float-chip chip-bottom-left" aria-hidden="true">
+              <ShieldCheck size={13} /> AES-256 Encrypted
+            </span>
+
+            <div
+              ref={cardRef}
+              className="sk-preview-shell sk-3d-card"
+              onMouseMove={handleCardMove}
+              onMouseLeave={handleCardLeave}
+              aria-label="SmartKhata interactive 3D interface preview"
+            >
+              <div className="sk-spotlight" aria-hidden="true" />
+
+              <div className="sk-preview-top sk-3d-lift">
+                <div className="sk-preview-store">
+                  <span className="sk-preview-badge">
+                    <Store size={17} />
+                  </span>
+                  <div>
+                    <strong>Kirana Digital Ledger</strong>
+                    <small>SmartKhata · Voice Accountant</small>
+                  </div>
+                </div>
+                <span className="sk-live-pill">
+                  <span className="sk-live-dot" />
+                  Voice Live
                 </span>
-                <div>
-                  <strong>Kirana Digital Ledger</strong>
-                  <small>SmartKhata · Voice Accountant</small>
-                </div>
               </div>
-              <span className="sk-live-pill">
-                <span className="sk-live-dot" />
-                Voice Live
-              </span>
-            </div>
 
-            <div className="sk-preview-kpis">
-              <div className="sk-kpi-mini">
-                <span>All-Time Credit</span>
-                <strong>₹6,830</strong>
+              <div className="sk-preview-kpis sk-3d-lift">
+                <div className="sk-kpi-mini">
+                  <span>All-Time Credit</span>
+                  <strong>₹6,830</strong>
+                </div>
+                <div className="sk-kpi-mini paid">
+                  <span>All-Time Paid</span>
+                  <strong>₹6,580</strong>
+                </div>
+                <div className="sk-kpi-mini due">
+                  <span>Net Due</span>
+                  <strong>₹250</strong>
+                </div>
               </div>
-              <div className="sk-kpi-mini paid">
-                <span>All-Time Paid</span>
-                <strong>₹6,580</strong>
-              </div>
-              <div className="sk-kpi-mini due">
-                <span>Net Due</span>
-                <strong>₹250</strong>
-              </div>
-            </div>
 
-            <div className="sk-preview-rows">
-              <div className="sk-preview-row">
-                <div className="sk-preview-user">
-                  <span className="sk-preview-avatar">S</span>
-                  <div>
-                    <strong>Suresh Patel</strong>
-                    <small>Credit ₹340 · Today</small>
+              <div className="sk-preview-rows sk-3d-lift">
+                {LIVE_DEMO_SAMPLES.map((sample, idx) => (
+                  <div
+                    key={sample.key}
+                    className={`sk-preview-row ${idx === activeSample ? "active-sample" : ""}`}
+                    onClick={() => setActiveSample(idx)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <div className="sk-preview-user">
+                      <span className="sk-preview-avatar">{sample.initial}</span>
+                      <div>
+                        <strong>{sample.name}</strong>
+                        <small>{sample.meta}</small>
+                      </div>
+                    </div>
+                    <strong style={{ color: sample.color }}>{sample.badge}</strong>
                   </div>
-                </div>
-                <strong style={{ color: "#f87171" }}>₹340 due</strong>
+                ))}
               </div>
-              <div className="sk-preview-row">
-                <div className="sk-preview-user">
-                  <span className="sk-preview-avatar">L</span>
-                  <div>
-                    <strong>Lakshmi Devi</strong>
-                    <small>Settled · Verified</small>
-                  </div>
-                </div>
-                <strong style={{ color: "#34d399" }}>₹0</strong>
-              </div>
-              <div className="sk-preview-row">
-                <div className="sk-preview-user">
-                  <span className="sk-preview-avatar">R</span>
-                  <div>
-                    <strong>Ramesh Gowda</strong>
-                    <small>Disambiguated · Audited</small>
-                  </div>
-                </div>
-                <strong style={{ color: "#eccb71" }}>₹430</strong>
-              </div>
-            </div>
 
-            <div className="sk-voice-strip">
-              <span className="sk-orb-mini">
-                <Mic size={19} />
-              </span>
-              <div>
-                <small>Voqalize Brain · Replied in 0.2s</small>
-                <p>&ldquo;Suresh Patel ke khate mein ₹340 udhaar jod diya.&rdquo;</p>
+              <div className="sk-voice-strip sk-3d-lift">
+                <span className="sk-orb-mini">
+                  <Mic size={19} />
+                </span>
+                <div style={{ minWidth: 0 }}>
+                  <small>{currentDemo.tag}</small>
+                  <p>{currentDemo.quote}</p>
+                </div>
+                <span className="sk-eq" aria-hidden="true">
+                  <i /><i /><i /><i /><i />
+                </span>
               </div>
             </div>
           </div>
         </section>
 
         {/* Metrics Bar */}
-        <section className="sk-metrics" aria-label="Key capabilities">
+        <section className="sk-metrics sk-reveal" aria-label="Key capabilities">
           <div className="sk-metric-card">
             <strong>&lt; 20 ms</strong>
             <span>Deterministic fast-path parsing</span>
@@ -550,7 +677,7 @@ export function AuthGateway({
         </section>
 
         {/* Features */}
-        <section className="sk-section" id="features">
+        <section className="sk-section sk-reveal" id="features">
           <div className="sk-section-head">
             <h2>Built for Real Countertop Chaos</h2>
             <p>
@@ -575,7 +702,7 @@ export function AuthGateway({
         </section>
 
         {/* How It Works */}
-        <section className="sk-section" id="how-it-works">
+        <section className="sk-section sk-reveal" id="how-it-works">
           <div className="sk-section-head">
             <h2>Three Steps from Voice to Verified Ledger</h2>
             <p>
@@ -595,7 +722,7 @@ export function AuthGateway({
         </section>
 
         {/* Voqalize Voice AI Callout */}
-        <section className="sk-section" id="voice-ai">
+        <section className="sk-section sk-reveal" id="voice-ai">
           <div className="sk-voice-banner">
             <div>
               <div className="sk-eyebrow" style={{ marginBottom: 12 }}>
@@ -622,7 +749,7 @@ export function AuthGateway({
         </section>
 
         {/* Security Strip */}
-        <section className="sk-section" id="security">
+        <section className="sk-section sk-reveal" id="security">
           <div className="sk-section-head" style={{ marginBottom: 22 }}>
             <h2>Privacy-First &amp; DPDP Act Aligned</h2>
             <p>
